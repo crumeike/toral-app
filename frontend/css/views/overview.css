@@ -1,0 +1,38 @@
+/* TORAL: Overview. Calmer dashboard: no nested cards or decorative pills, neutral numbers,
+   severity color only where it means severity, and an empty state instead of a wall of zeros. */
+#v-dashboard .tb-r { display: flex; align-items: center; gap: 8px; }
+#v-dashboard .ctx-switcher { background: var(--fill-3) !important; border: 0 !important; box-shadow: none !important; padding: 2px; border-radius: 8px; }
+#v-dashboard .ctx-btn { border: 0 !important; background: none !important; height: 26px; padding: 0 12px; border-radius: 6px; font-size: var(--text-xs); font-weight: 500; color: var(--label-1) !important; box-shadow: none !important; }
+#v-dashboard .ctx-btn.active { background: var(--bg-elevated) !important; box-shadow: 0 1px 2px rgba(0,0,0,.12) !important; }
+html[data-theme="dark"] #v-dashboard .ctx-btn.active { background: #636366 !important; }
+#v-dashboard .page { max-width: 1200px; margin: 0 auto; }
+
+html[data-theme] #v-dashboard .dash-pill, html[data-theme] #v-dashboard .dash-chip, html[data-theme] #v-dashboard .dash-kicker { display: none !important; }
+html[data-theme] #v-dashboard .dash-hero { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 16px; }
+html[data-theme] #v-dashboard .dash-hero-head { display: none !important; }
+html[data-theme] #v-dashboard .dash-metric-card, html[data-theme] #v-dashboard .dash-card {
+  background: var(--bg-content) !important; border: 0 !important; border-radius: var(--r-panel) !important;
+  box-shadow: 0 0 0 var(--hairline) var(--separator) !important;
+}
+html[data-theme] #v-dashboard .dash-insight {
+  background: var(--bg-grouped) !important; border: 0 !important; box-shadow: none !important; border-radius: 8px !important;
+}
+html[data-theme] #v-dashboard [class*="-label"], html[data-theme] #v-dashboard .dash-card-sub {
+  text-transform: none !important; letter-spacing: 0 !important;
+}
+html[data-theme] #v-dashboard .dash-metric-label, html[data-theme] #v-dashboard .dash-insight-label { font-size: var(--text-xs) !important; font-weight: 500 !important; color: var(--label-2) !important; }
+html[data-theme] #v-dashboard .dash-metric-value, html[data-theme] #v-dashboard .dash-insight-value {
+  color: var(--label-1) !important; font-family: var(--font-display); font-weight: 600 !important; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+html[data-theme] #v-dashboard #d-c { color: var(--ds3-ink) !important; }
+html[data-theme] #v-dashboard .dash-metric-meta, html[data-theme] #v-dashboard .dash-insight-meta { color: var(--label-3) !important; }
+html[data-theme] #v-dashboard .dash-card-title { color: var(--label-1) !important; font-weight: 600 !important; }
+
+/* Empty state */
+#v-dashboard .ov-empty { display: none; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 14vh 20px; }
+#v-dashboard.is-empty .ov-empty { display: flex; }
+#v-dashboard.is-empty .dash-shell { display: none; }
+#v-dashboard .ov-empty-icon { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 6px; }
+#v-dashboard .ov-empty h2 { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; color: var(--label-1); }
+#v-dashboard .ov-empty p { font-size: var(--text-sm); color: var(--label-2); max-width: 420px; }
+#v-dashboard .ov-empty-actions { display: flex; gap: 8px; margin-top: 10px; }

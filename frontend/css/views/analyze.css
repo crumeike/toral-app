@@ -1,0 +1,231 @@
+/* TORAL: Analyze. Image stage in the center, results inspector on the right. */
+
+#v-assess.analyze { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+#v-assess .tb-r { display: flex; align-items: center; gap: 8px; }
+#v-assess .az-body {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+/* ---------- Model menu ---------- */
+#v-assess .az-model { position: relative; }
+#v-assess #mpill { gap: 6px; }
+#v-assess #mpill .i { width: 15px; height: 15px; color: var(--label-2); }
+#v-assess #mpill-dd {
+  position: absolute; top: calc(100% + 6px); right: 0; left: auto; min-width: 300px;
+  background: var(--material-thick) !important; border: 0 !important; box-shadow: var(--shadow-float) !important;
+}
+#v-assess .az-opt { height: auto; min-height: 48px; padding: 6px 8px; align-items: center; }
+#v-assess .az-opt-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+#v-assess .mpill-opt-name { font-size: var(--text-sm); font-weight: 500; }
+#v-assess .mpill-opt-sub { font-size: var(--text-xs); color: var(--label-2); }
+#v-assess .az-opt:hover .mpill-opt-sub { color: rgba(255,255,255,0.8); }
+#v-assess .mpill-check { margin-left: 8px; color: var(--accent); display: grid; }
+#v-assess .az-opt:hover .mpill-check { color: #fff; }
+#v-assess .mpill-check.hidden { display: none !important; }
+
+/* ---------- Stage ---------- */
+#v-assess .az-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 16px; gap: 12px; }
+#v-assess .az-stage {
+  position: relative; flex: 1; min-height: 320px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-float); overflow: hidden;
+  background: #111113;
+  box-shadow: inset 0 0 0 var(--hairline) rgba(255,255,255,0.06);
+}
+html:not([data-theme="dark"]) #v-assess .az-stage:has(#preview-placeholder:not(.hidden)) {
+  background: var(--bg-content); box-shadow: 0 0 0 var(--hairline) var(--separator);
+}
+#v-assess .az-stage.over { box-shadow: inset 0 0 0 2px var(--accent); }
+#v-assess .az-stage.over::after {
+  content: "Drop to open"; position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(10,108,255,0.10); color: var(--accent); font-weight: 600;
+}
+
+#v-assess .az-empty {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+  padding: 32px 24px; max-width: 560px;
+  background: none !important; border: 0 !important; color: var(--label-1);
+}
+#v-assess .az-empty-icon { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 4px; }
+#v-assess .az-empty-icon .i { width: 26px; height: 26px; }
+#v-assess .az-empty-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; }
+#v-assess .az-empty-sub { font-size: var(--text-sm); color: var(--label-2); margin-bottom: 8px; }
+#v-assess .az-demos-label { margin-top: 20px; font-size: var(--text-xs); font-weight: 600; color: var(--label-2); }
+#v-assess .az-demos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+#v-assess .az-demo {
+  position: relative; border: 0; padding: 0; border-radius: var(--r-panel); overflow: hidden;
+  aspect-ratio: 4 / 3; background: var(--fill-3); cursor: pointer;
+  box-shadow: 0 0 0 var(--hairline) var(--separator);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast);
+}
+#v-assess .az-demo:hover { transform: translateY(-1px); box-shadow: 0 0 0 2px var(--accent); }
+#v-assess .az-demo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#v-assess .az-demo span {
+  position: absolute; left: 6px; bottom: 6px; padding: 2px 7px; border-radius: var(--r-full);
+  background: rgba(0,0,0,0.55); color: #fff; font-size: 11px; font-weight: 500;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+
+#v-assess .preview-wrap {
+  position: absolute; inset: 0 0 36px; display: flex; align-items: center; justify-content: center;
+  background: none !important; border: 0 !important; border-radius: 0; padding: 12px;
+}
+#v-assess .preview-wrap.hidden { display: none !important; }
+#v-assess #det-canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 6px; cursor: crosshair; }
+
+#v-assess .az-stage-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 36px;
+  display: flex; align-items: center; gap: 12px; padding: 0 12px;
+  font-size: var(--text-xs); color: rgba(255,255,255,0.7);
+}
+#v-assess .az-stage:has(#preview-placeholder:not(.hidden)) .az-stage-bar { display: none; }
+#v-assess #prev-status { color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
+#v-assess #prev-note { flex: 1; }
+#v-assess .az-stage-btn {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 9px; border: 0; border-radius: var(--r-full);
+  background: rgba(255,255,255,0.12); color: #fff; font-size: var(--text-xs);
+}
+#v-assess .az-stage-btn:hover { background: rgba(255,255,255,0.2); }
+
+/* Filmstrip (multiple files / video frames) */
+#v-assess .az-strip:not(:has(#file-list[style*="block"])):not(:has(#frame-panel:not(.hidden))) { display: none; }
+#v-assess #file-list {
+  border: 0 !important; border-radius: var(--r-panel) !important; padding: 4px !important;
+  background: var(--bg-content); box-shadow: 0 0 0 var(--hairline) var(--separator);
+  max-height: 132px !important;
+}
+#v-assess #file-list > div { border-bottom: 0 !important; border-radius: 6px; color: var(--label-1); }
+#v-assess #frame-panel { padding: 0; }
+#v-assess .frame-strip { gap: 8px; padding: 6px 0 2px; margin: 0; }
+#v-assess .frame-strip > * { border-radius: 8px; overflow: hidden; flex: none; }
+
+/* ---------- Inspector ---------- */
+#v-assess .az-inspector {
+  display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
+  background: var(--bg-content); border-left: var(--hairline) solid var(--separator);
+}
+#v-assess .az-sec { padding: 16px; }
+#v-assess .az-sec + .az-sec { border-top: var(--hairline) solid var(--separator); }
+#v-assess .az-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+#v-assess .az-label { font-size: var(--text-xs); font-weight: 600; color: var(--label-2); }
+#v-assess .az-meta { font-size: var(--text-xs); color: var(--label-3); font-variant-numeric: tabular-nums; }
+#v-assess .az-placeholder { font-size: var(--text-sm); color: var(--label-3); padding: 4px 0 2px; }
+
+/* Detection rows (markup comes from app.js; js/views/analyze.js adds data-ds) */
+#v-assess #det-list { margin: 0 -8px; }
+#v-assess .det-row {
+  display: flex; align-items: center; gap: 10px;
+  min-height: var(--row-h); padding: 7px 8px; border: 0 !important; border-radius: 8px;
+  cursor: pointer; background: none;
+}
+#v-assess .det-row:hover { background: var(--bg-hover); }
+#v-assess .det-row.highlighted { background: var(--accent-soft) !important; }
+#v-assess .det-th {
+  width: 46px; height: auto; justify-content: flex-start; gap: 5px;
+  background: none !important; font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+#v-assess .det-th::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--row-ds, var(--label-4)); flex: none; }
+#v-assess .det-row[data-ds="0"] { --row-ds: var(--ds0); } #v-assess .det-row[data-ds="0"] .det-th { color: var(--ds0-ink) !important; }
+#v-assess .det-row[data-ds="1"] { --row-ds: var(--ds1); } #v-assess .det-row[data-ds="1"] .det-th { color: var(--ds1-ink) !important; }
+#v-assess .det-row[data-ds="2"] { --row-ds: var(--ds2); } #v-assess .det-row[data-ds="2"] .det-th { color: var(--ds2-ink) !important; }
+#v-assess .det-row[data-ds="3"] { --row-ds: var(--ds3); } #v-assess .det-row[data-ds="3"] .det-th { color: var(--ds3-ink) !important; }
+#v-assess .det-row[data-ds="4"] { --row-ds: var(--ds4); } #v-assess .det-row[data-ds="4"] .det-th { color: var(--ds4-ink) !important; }
+#v-assess .det-inf { flex: 1; min-width: 0; }
+#v-assess .det-n { font-size: var(--text-sm); font-weight: 500; color: var(--label-1); }
+#v-assess .det-m { font-size: var(--text-xs); color: var(--label-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#v-assess .cw { width: 64px; flex: none; text-align: right; }
+#v-assess .cv { font-size: var(--text-xs); font-weight: 600; color: var(--label-1); font-variant-numeric: tabular-nums; }
+#v-assess .cb2 { height: 3px; border-radius: 2px; background: var(--fill-3); overflow: hidden; margin-top: 4px; }
+#v-assess .cf { height: 100%; border-radius: 2px; background: var(--label-3) !important; }
+
+#v-assess #det-dist { margin-top: 14px; padding-top: 14px; border-top: var(--hairline) solid var(--separator); }
+#v-assess .az-dist-label { display: block; margin-bottom: 8px; }
+#v-assess .sev-r { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+#v-assess .sev-l { width: 32px; font-size: var(--text-xs); font-weight: 600; color: var(--label-2); font-variant-numeric: tabular-nums; }
+#v-assess .sev-bw { flex: 1; height: 6px; border-radius: 3px; background: var(--fill-3); }
+#v-assess .sev-c { width: 22px; text-align: right; font-size: var(--text-xs); color: var(--label-1); font-variant-numeric: tabular-nums; }
+
+/* Next steps appear once there are results */
+#v-assess .az-next { display: none; }
+#v-assess:has(#det-list:not(.hidden)) .az-next { display: block; }
+#v-assess .az-next-row { display: flex; gap: 8px; margin-top: 8px; }
+#v-assess .az-next-row .button { flex: 1; }
+
+/* AI assessment */
+#v-assess .az-ai-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+#v-assess .az-ai-title { font-size: var(--text-sm); font-weight: 600; color: var(--label-1); }
+#v-assess #vlm-config { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+#v-assess #vlm-config.hidden { display: none !important; }
+#v-assess .az-provider { display: flex; flex-direction: column; gap: 6px; }
+#v-assess .az-provider select { width: 100%; height: 30px; }
+#v-assess .az-ai-note { line-height: 1.45; }
+#v-assess #vlm-card { margin-top: 14px; }
+#v-assess .az-thinking { display: flex; align-items: center; gap: 8px; font-size: var(--text-xs); color: var(--label-2); padding: 6px 0; }
+#v-assess .az-thinking.hidden { display: none !important; }
+#v-assess #vlm-output { font-size: var(--text-sm); }
+
+#v-assess .az-foot { margin-top: auto; padding: 12px 16px; font-size: var(--text-2xs); color: var(--label-3); border-top: var(--hairline) solid var(--separator); }
+#v-assess #endpoint-status { color: inherit !important; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) { #v-assess .az-body { grid-template-columns: minmax(0, 1fr) 320px; } }
+@media (max-width: 860px) {
+  #v-assess.analyze { height: auto; min-height: 100dvh; }
+  #v-assess .az-body { display: block; }
+  #v-assess .az-main { padding: 12px; }
+  #v-assess .az-stage { min-height: 56vh; }
+  #v-assess .az-inspector { border-left: 0; overflow: visible; }
+  #v-assess .tb-r .button span:not(.spinner):not(#run-lbl) { display: none; }
+  #v-assess #mpill #mpill-lbl { display: inline; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 700px) {
+  #v-assess .topbar { flex-wrap: nowrap; }
+  #v-assess .tb-titles { min-width: 0; }
+  #v-assess .az-demos { gap: 6px; }
+  #v-assess .az-empty { padding: 24px 16px; }
+  #v-assess .az-stage { min-height: 62vh; }
+}
+/* A single file needs no list; the stage already shows it. */
+#v-assess #file-list:has(> :only-child) { display: none !important; }
+#v-assess .az-strip:has(#file-list > :only-child):not(:has(#frame-panel:not(.hidden))) { display: none; }
+
+/* Phone: one-line toolbar, image sized to its content */
+@media (max-width: 700px) {
+  #v-assess .topbar { gap: 8px; padding: 8px 12px; }
+  #v-assess .tb-t { font-size: var(--text-lg); }
+  #v-assess .tb-r { gap: 6px; flex-wrap: nowrap; }
+  #v-assess #assess-asst-btn { display: none !important; }
+  #v-assess #mpill > .i:first-child { display: none; }
+  #v-assess #mpill #mpill-lbl { max-width: 92px; }
+  #v-assess #mpill-dd { right: -60px; min-width: 280px; }
+  #v-assess .az-stage { min-height: 0; flex-direction: column; }
+  #v-assess .az-stage:has(#preview-placeholder:not(.hidden)) { min-height: 0; }
+  #v-assess .preview-wrap { position: relative; inset: auto; padding: 8px; }
+  #v-assess .az-stage-bar { position: relative; height: 34px; }
+  #v-assess #prev-note { display: none !important; }
+}
+
+/* While detection runs: a quiet status pill over the image (no layout change) */
+#v-assess:has(#run-sp:not(.hidden)) .az-stage::after {
+  content: "Detecting buildings…"; position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  padding: 6px 12px; border-radius: var(--r-full); font-size: var(--text-xs); font-weight: 500;
+  background: rgba(0,0,0,.6); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  animation: fade-in var(--dur);
+}
+#v-assess .det-m { white-space: normal !important; overflow: visible !important; }
+
+/* Demo picked: ring on the chosen thumbnail; Analyze invites the next step. */
+#v-assess .az-demo.selected { box-shadow: 0 0 0 3px var(--accent); }
+#v-assess .az-demo.selected span { background: var(--accent); color: #fff; }
+#run-analysis-btn.ready-pulse { animation: ready-pulse 1.6s var(--ease-out) 2; }
+@keyframes ready-pulse { 0% { box-shadow: 0 0 0 0 rgba(10,132,255,.55); } 100% { box-shadow: 0 0 0 12px rgba(10,132,255,0); } }
+
+#v-assess .az-stage { position: relative; }
+#v-assess .az-demo-strip { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 3;
+  display: flex; gap: 8px; padding: 6px; border-radius: 14px; background: rgba(20,20,22,.72);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+#v-assess .az-demo-strip[hidden] { display: none; }
+#v-assess .az-demo-strip .az-demo { width: 92px; height: 56px; }
+#v-assess .az-demo-strip .az-demo span { font-size: 10px; padding: 1px 6px; }

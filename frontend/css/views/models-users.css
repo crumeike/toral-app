@@ -1,0 +1,51 @@
+/* TORAL: Models & Data and Users and roles: polish over the existing layouts. */
+#v-research .tb-r, #v-admin .tb-r { display: flex; align-items: center; gap: 8px; }
+#v-research .rs-show { font-size: var(--text-xs); color: var(--label-3); }
+#v-research #research-chart-controls label { color: var(--label-1); font-size: var(--text-xs) !important; }
+#v-research input[type="checkbox"], #v-admin input[type="checkbox"] { accent-color: var(--accent); }
+
+/* Quieter cards: no decorative tag pills, sentence-case labels */
+#v-research [class*="tag"]:not(.mc-tag), #v-research .rs-card-tag, #v-research .dash-chip,
+#v-research .dash-card-badge, #v-research .rs-badge { display: none !important; }
+#v-research [class*="label"], #v-research [class*="-lbl"], #v-research .ml,
+#v-admin [class*="label"], #v-admin th, #v-admin .admin-section-title {
+  text-transform: none !important; letter-spacing: 0 !important;
+}
+#v-research h2, #v-research .rs-section-title { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+
+/* Users */
+#v-admin .admin-card { border: 0 !important; border-radius: var(--r-panel) !important; box-shadow: 0 0 0 var(--hairline) var(--separator) !important; background: var(--bg-content) !important; }
+#v-admin .admin-user-item, #v-admin .admin-user {
+  border: 0 !important; border-radius: 10px !important; box-shadow: none !important; background: none !important;
+}
+#v-admin .admin-user-item:hover, #v-admin .admin-user:hover { background: var(--bg-hover) !important; }
+#v-admin .admin-user-item.active, #v-admin .admin-user.active, #v-admin .admin-user-item.selected { background: var(--accent-soft) !important; }
+#v-admin [class*="role-"], #v-admin .sb-role, #v-admin .admin-role-pill, #v-admin .status-flag {
+  text-transform: capitalize !important; letter-spacing: 0 !important; border: 0 !important; font-weight: 600 !important;
+}
+#v-admin table, #v-admin .admin-perms { border-radius: var(--r-panel) !important; border-color: var(--separator) !important; }
+#v-admin th, #v-admin .admin-perms-head { font-size: var(--text-xs) !important; color: var(--label-2) !important; font-weight: 600 !important; }
+
+#v-research .dash-pill { display: none !important; }
+
+/* Users: token colors so both appearances work */
+html[data-theme] #v-admin .admin-title { color: var(--label-1) !important; font-weight: 600 !important; }
+html[data-theme] #v-admin .admin-sub { color: var(--label-2) !important; }
+html[data-theme] #v-admin .admin-users { gap: 2px !important; }
+html[data-theme] #v-admin .admin-user { padding: 10px 12px !important; transform: none !important; }
+html[data-theme] #v-admin .admin-user.active { background: var(--accent-soft) !important; box-shadow: none !important; }
+html[data-theme] #v-admin .admin-user-name { color: var(--label-1) !important; font-weight: 600 !important; }
+html[data-theme] #v-admin .admin-user-meta { color: var(--label-3) !important; margin-top: 2px !important; }
+html[data-theme] #v-admin .cases-stat { background: var(--bg-grouped) !important; border: 0 !important; border-radius: 8px !important; padding: 10px 12px !important; }
+html[data-theme] #v-admin .cases-stat-label { color: var(--label-3) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: var(--text-2xs) !important; }
+html[data-theme] #v-admin .cases-stat-value { color: var(--label-1) !important; }
+html[data-theme] #v-admin .cases-field label, html[data-theme] #v-admin .cases-field span { color: var(--label-2) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html[data-theme] #v-admin .cases-section h4 { color: var(--label-2) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: var(--text-xs) !important; }
+html[data-theme] #v-admin .admin-perms { border: 0 !important; background: var(--separator) !important; box-shadow: 0 0 0 var(--hairline) var(--separator); border-radius: var(--r-panel) !important; }
+html[data-theme] #v-admin .admin-perms div { background: var(--bg-content) !important; color: var(--label-1) !important; font-size: var(--text-xs) !important; }
+html[data-theme] #v-admin .admin-perms .head { background: var(--bg-grouped) !important; color: var(--label-2) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; }
+html[data-theme] #v-admin .admin-perms .perm { color: var(--label-1) !important; font-weight: 500 !important; }
+html[data-theme] #v-admin .admin-check.y { color: var(--ok) !important; }
+html[data-theme] #v-admin .admin-check.n { color: var(--label-3) !important; font-weight: 500 !important; }
+html[data-theme] #v-admin .sb-role, html[data-theme] #v-admin .status-flag { background: var(--fill-3) !important; box-shadow: none !important; border: 0 !important; padding: 2px 8px !important; border-radius: var(--r-full) !important; font-size: var(--text-2xs) !important; }
+html[data-theme] #v-admin .admin-role-badge { background: var(--fill-3) !important; box-shadow: none !important; border: 0 !important; text-transform: capitalize !important; letter-spacing: 0 !important; }

@@ -1,0 +1,29 @@
+/* TORAL: print / Export PDF. Prints only the report paper, exactly as previewed.
+   (Dashboard printing keeps its own body.print-dashboard rules in legacy.css.) */
+@page { size: letter; margin: 0.6in 0.65in; }
+
+@media print {
+  body:not(.print-dashboard) .shell-side,
+  body:not(.print-dashboard) .tabbar,
+  body:not(.print-dashboard) .menu,
+  body:not(.print-dashboard) .toast-region,
+  body:not(.print-dashboard) .asst-drawer,
+  body:not(.print-dashboard) .palette-backdrop,
+  body:not(.print-dashboard) .sheet-backdrop,
+  body:not(.print-dashboard) [id^="v-"]:not(#v-report),
+  body:not(.print-dashboard) #v-report .topbar,
+  body:not(.print-dashboard) #v-report .rp-inspector { display: none !important; }
+
+  body:not(.print-dashboard), body:not(.print-dashboard) .app, body:not(.print-dashboard) .main { background: #fff !important; display: block !important; height: auto !important; min-height: 0 !important; padding: 0 !important; }
+  body:not(.print-dashboard) #v-report { display: block !important; height: auto !important; }
+  body:not(.print-dashboard) #v-report .rp-body { display: block !important; }
+  body:not(.print-dashboard) #v-report .rp-canvas { padding: 0 !important; background: #fff !important; overflow: visible !important; }
+  html[data-theme] body:not(.print-dashboard) #v-report .paper {
+    width: 100% !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important;
+    box-shadow: none !important; border-radius: 0 !important;
+  }
+  #v-report .paper .report-section, #v-report .paper .rr, #v-report .paper .report-summary-card { break-inside: avoid; }
+  #v-report .paper .rh { break-after: avoid; }
+}
+
+@media print { .skip-link, #toast-region, .asst-drawer { display: none !important; } }
