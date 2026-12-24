@@ -1,0 +1,13 @@
+# Store text with LF line endings for everyone, including Windows checkouts.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp4 binary
+*.pdf binary
+*.pt binary
+*.pth binary
+*.ico binary
