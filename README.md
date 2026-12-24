@@ -71,7 +71,7 @@ toral-app/
 │   ├── assets/               # Logo and demo images
 │   └── legacy/               # The original single-file app, kept for reference
 ├── docs/assets/              # README logo, demo preview and video
-├── docs/redesign/            # Design plan, test fixtures and test tools
+├── tests/                    # Browser tests, security checks and survey fixtures
 ├── checkpoints/              # Optional local .pt files (git-ignored)
 ├── .env.example              # Copy to .env
 └── requirements.txt
@@ -190,12 +190,14 @@ A building takes the highest state for which any one criterion is met.
 
 ## Testing
 
-Browser tests run the real app in headless Chrome against a running server:
+Browser tests run the real app in headless Chrome (Google Chrome must be installed) against a running server:
 
 ```bash
-python docs/redesign/tools/smoke.py docs/redesign/tools/smoke_shell.js
-python docs/redesign/tools/security_check.py   # accounts, CORS, sign-in and key rules, on throwaway servers
+python tests/smoke.py tests/smoke_shell.js tests/smoke_report.js   # or any tests/smoke_*.js
+python tests/security_check.py   # accounts, CORS, sign-in and key rules, on throwaway servers
 ```
+
+Checks that call a hosted AI model need that provider's key.
 
 ---
 

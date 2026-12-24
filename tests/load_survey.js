@@ -1,6 +1,6 @@
 // Loads the 8 geotagged fixture frames into the Map survey (real detection against the backend).
 window.toralLoadSurvey = async function (model = 'yolo11n') {
-  const base = (location.origin === 'null' ? 'file://' : location.origin) + location.pathname.replace(/frontend\/[^/]*$/, 'docs/redesign/fixtures/survey/');
+  const base = (location.origin === 'null' ? 'file://' : location.origin) + location.pathname.replace(/frontend\/[^/]*$/, 'tests/fixtures/survey/');
   const files = [];
   for (let i = 1; i <= 8; i++) {
     const name = `frame_${String(i).padStart(2, '0')}.jpg`;

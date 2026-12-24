@@ -2,12 +2,12 @@
 
 Starts throwaway servers on port 8011, each with its own temporary database, so the real ops database
 is never touched. Provider keys are fake, so nothing that gets past the guard can cost money.
-usage: python docs/redesign/tools/security_check.py
+usage: python tests/security_check.py
 """
 import hashlib, os, sqlite3, subprocess, sys, tempfile, time, json, urllib.request, urllib.error
 
 PY = sys.executable
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 TMP = tempfile.mkdtemp(prefix="toral_sec_")
 R = []
 ok = lambda c, m: R.append(("PASS " if c else "FAIL ") + m)

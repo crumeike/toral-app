@@ -54,9 +54,8 @@ test/labels/
 test/labels.cache
 test/*.jpg
 
-# Redesign before/after screenshots (large; regenerate with docs/redesign/tools)
-docs/redesign/before/
-docs/redesign/after/
+# Local working notes and demo-recording tools (kept on the developer's machine)
+docs/redesign/
 
 # Hugging Face download cache and any local checkpoints
 checkpoints/models--*/

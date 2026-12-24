@@ -1,14 +1,16 @@
 """Behavioral smoke test for the TORAL frontend, run in headless Chrome against the live backend.
 
-usage: python smoke.py [tests.js ...]   (default: smoke_shell.js)
-Each test script runs after boot and must set window.__smoke = ["PASS …"/"FAIL …", …] when done.
+usage: python tests/smoke.py [tests/smoke_x.js ...]   (default: smoke_shell.js)
+Needs Google Chrome and a running server (uvicorn api.main:app --port 8000).
+Each test script runs after boot and publishes its PASS/FAIL lines in <pre id="smoke">.
+Tests that use the survey fixtures (toralLoadSurvey) get load_survey.js added automatically.
 """
 import asyncio, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cdp import run_jobs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FRONT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "frontend"))
+FRONT = os.path.abspath(os.path.join(HERE, "..", "frontend"))
 tests = sys.argv[1:] or [os.path.join(HERE, "smoke_shell.js")]
 # Tests must not write sessions into the real ops database: stub session saves (set window.__allowSave to opt in).
 NO_SAVE = "(function(){var f=window.fetch;window.fetch=function(u,o){try{var s=String(u&&u.url||u),m=((o&&o.method)||'GET').toUpperCase();if(!window.__allowSave&&m!=='GET'&&/\\/ops\\/(sessions|incidents)/.test(s)){return Promise.resolve(new Response(JSON.stringify({ok:true,test_stub:true,saved_at:new Date().toISOString()}),{status:200,headers:{'Content-Type':'application/json'}}));}}catch(e){}return f.apply(this,arguments);};})();"
@@ -20,7 +22,7 @@ PLAT_JS = ("(function(){var p=%r;Object.defineProperty(Navigator.prototype,'plat
 # those settings existed still has the old built-in defaults, so those are the fallback here (tests only).
 try:
     from dotenv import dotenv_values
-    ENV = dotenv_values(os.path.join(HERE, "..", "..", "..", ".env"))
+    ENV = dotenv_values(os.path.join(HERE, "..", ".env"))
 except Exception:
     ENV = {}
 _pw = lambda role, old: os.environ.get(f"TORAL_{role.upper()}_PASSWORD") or ENV.get(f"TORAL_{role.upper()}_PASSWORD") or old
@@ -31,6 +33,8 @@ CREDS_JS = ("window.__testCreds=%s;window.__fillLogin=function(role){var pw=wind
 jobs = []
 for t in tests:
     body = open(t, encoding="utf-8").read()
+    if "toralLoadSurvey" in body and "window.toralLoadSurvey =" not in body:
+        body = open(os.path.join(HERE, "load_survey.js"), encoding="utf-8").read() + "\n" + body
     # Tests publish results by appending <pre id="smoke">; we wait for it.
     script = body
     wait_expr = """new Promise(res => { const t0 = Date.now(); (function poll(){

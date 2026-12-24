@@ -1,5 +1,4 @@
 // Auto-generate report: setting, Analyze and Survey triggers, per-session drafts, persistence.
-// Run joined with load_survey.js:  cat load_survey.js smoke_autoreport.js > /tmp/t.js && python smoke.py /tmp/t.js
 (async () => {
   const R = [];
   const ok = (c, m) => R.push((c ? 'PASS ' : 'FAIL ') + m);
