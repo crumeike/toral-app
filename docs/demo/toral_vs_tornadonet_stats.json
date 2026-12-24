@@ -1,0 +1,16 @@
+{
+ "images": 501,
+ "buildings": 1364,
+ "tornadonet": {
+  "pred": 1210,
+  "matched": 1088,
+  "exact": 604,
+  "abs_err": 593
+ },
+ "toral": {
+  "pred": 2189,
+  "matched": 1284,
+  "exact": 698,
+  "abs_err": 724
+ }
+}

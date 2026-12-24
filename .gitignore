@@ -34,3 +34,30 @@ Thumbs.db
 # Logs
 *.log
 runs/
+
+# RAG embedding cache (regenerated automatically)
+data/rag_cache/
+
+# Large local data (kept on disk, not in git; also stops editor tools from re-adding them)
+Tornadonet-dataset/
+data/tornadonet_ops.sqlite3*
+docs/knowledge_base/
+test/knowledge_base/
+test/video/
+
+# Demo videos are uploaded to GitHub (release or README attachment), not kept in history
+docs/demo/*.mp4
+
+# Test split images and labels (download from the dataset; used by evaluation scripts)
+test/images/
+test/labels/
+test/labels.cache
+test/*.jpg
+
+# Local working notes and demo-recording tools (kept on the developer's machine)
+docs/redesign/
+
+# Hugging Face download cache and any local checkpoints
+checkpoints/models--*/
+*.pt
+*.pth
