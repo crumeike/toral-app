@@ -36,7 +36,7 @@
     }
     // ---- Cases: save → list → open → restore → export → delete (real save, cleaned up)
     nav('analyze');
-    loadDemo('https://raw.githubusercontent.com/crumeike/TornadoNet-App/main/demos/demo2.jpg'); await (async()=>{for(let t=0;t<80&&!/Ready/.test(document.getElementById('prev-status').textContent);t++)await new Promise(r=>setTimeout(r,250));runAnalysis();})();
+    loadDemo('assets/demos/demo2.jpg'); await (async()=>{for(let t=0;t<80&&!/Ready/.test(document.getElementById('prev-status').textContent);t++)await new Promise(r=>setTimeout(r,250));runAnalysis();})();
     for (let t = 0; t < 120 && !(S.results && S.results.length); t++) await wait(500);
     nav('cases'); await wait(500);
     window.__allowSave = true;   // allow only this explicit save (autosave stays stubbed)

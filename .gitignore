@@ -57,3 +57,8 @@ test/*.jpg
 # Redesign before/after screenshots (large; regenerate with docs/redesign/tools)
 docs/redesign/before/
 docs/redesign/after/
+
+# Hugging Face download cache and any local checkpoints
+checkpoints/models--*/
+*.pt
+*.pth

@@ -25,7 +25,7 @@
     ok(SR.chat.length === 0, 'resetting the survey clears the survey conversation');
     // 3) Analyze a demo image, ask in the Analyze context
     nav('analyze');
-    loadDemo('https://raw.githubusercontent.com/crumeike/TornadoNet-App/main/demos/demo1.jpg'); await (async()=>{for(let t=0;t<80&&!/Ready/.test(document.getElementById('prev-status').textContent);t++)await new Promise(r=>setTimeout(r,250));runAnalysis();})();
+    loadDemo('assets/demos/demo1.jpg'); await (async()=>{for(let t=0;t<80&&!/Ready/.test(document.getElementById('prev-status').textContent);t++)await new Promise(r=>setTimeout(r,250));runAnalysis();})();
     for (let t = 0; t < 120 && !(S.results && S.results.length); t++) await wait(500);
     const n = S.results.length;
     askAssessAssistant(); await wait(500);

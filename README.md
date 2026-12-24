@@ -1,6 +1,15 @@
-# TORAL App (TornadoNet-App)
+<p align="center">
+  <img src="frontend/assets/toral-mark.svg" width="88" alt="TORAL logo">
+</p>
 
-**Street-level building damage assessment after tornadoes.**
+<h1 align="center">TORAL</h1>
+
+<p align="center"><b>Street-level building damage assessment after tornadoes.</b></p>
+
+<p align="center">
+  <a href="docs/assets/toral-demo.mp4"><img src="docs/assets/toral-demo.webp" width="860" alt="TORAL demo: analyze a street-view photo, replay a geotagged survey on the map, and turn it into a report"></a>
+  <br><sub><a href="docs/assets/toral-demo.mp4">Watch the full demo (1.5 min)</a></sub>
+</p>
 
 TORAL detects buildings in street-view photos and video, grades each one on the [IN-CORE](https://incore.ncsa.illinois.edu/) DS0–DS4 damage scale for wood-frame archetypes T1–T5, and turns the results into a map, a report and a grounded assistant you can question. It runs on a laptop, works offline for detection and reporting, and can use cloud or local AI models for written analysis.
 
@@ -26,12 +35,12 @@ All checkpoints are on Hugging Face: [`crumeike/toral-checkpoints`](https://hugg
 
 | Model | mAP@0.5 | Ordinal Top-1 | MAOE | FPS | Notes |
 |---|---|---|---|---|---|
-| **TORAL** (RT-DETR-L + DINOv2-large grader) | 42.5% | 91.7% | 0.56 | – | Default. Best severity grading; two-stage, so slower than the single-stage models |
-| RT-DETR-L + Ordinal (ψ=0.5, K=1) | 44.70% | 91.15% | 0.56 | 78 | TornadoNet; best single-stage grading |
-| YOLO11x Baseline | 46.05% | 85.20% | 0.76 | 66 | TornadoNet; best detection mAP |
-| YOLO11n Baseline | 41.14% | 84.79% | 0.77 | 239 | TornadoNet; fastest, field-deployable |
+| **TORAL** (RT-DETR-L + DINOv2-large grader) | 42.5% | 91.7% | 0.56 | 18.5 | Default. Best severity grading; the detector finds buildings and the TORAL grader rates each one |
+| RT-DETR-L + ordinal loss (ψ=0.5, K=1) | 44.70% | 91.15% | 0.56 | 78 | Detector only |
+| YOLO11x | 46.05% | 85.20% | 0.76 | 66 | Detector only; best detection mAP |
+| YOLO11n | 41.14% | 84.79% | 0.77 | 239 | Detector only; fastest, for low-power devices |
 
-*Values are means across 3 random seeds as reported in the TORAL and TornadoNet papers; downloaded checkpoints are from one seed. MAOE is the mean absolute ordinal error in damage states (lower is better).*
+*Means across 3 random seeds; downloaded checkpoints are from one seed. FPS is measured on one NVIDIA A100 GPU at batch size 1, and for TORAL includes grading every building (54 ms per image). MAOE is the mean absolute ordinal error in damage states (lower is better). TORAL figures are from the TORAL paper; the detector-only figures are from the baseline study that preceded it.*
 
 Evaluated on street-view images collected after the December 2021 Midwest tornado outbreak.
 
@@ -40,7 +49,7 @@ Evaluated on street-view images collected after the December 2021 Midwest tornad
 ## Repository structure
 
 ```
-TornadoNet-App/
+toral-app/
 ├── api/
 │   ├── main.py               # FastAPI server: inference, AI analysis, accounts, saved sessions; serves the app at /app
 │   ├── toral_pipeline.py     # TORAL two-stage pipeline (detector + DINOv2 grader) and box drawing
@@ -52,8 +61,10 @@ TornadoNet-App/
 │   └── tools/                # Evaluation and comparison-video scripts
 ├── frontend/
 │   ├── index.html            # The app
-│   ├── css/, js/, assets/
+│   ├── css/, js/
+│   ├── assets/               # Logo and demo images
 │   └── legacy/               # The original single-file app, kept for reference
+├── docs/assets/              # README logo, demo preview and video
 ├── docs/redesign/            # Design plan, test fixtures and test tools
 ├── checkpoints/              # Optional local .pt files (git-ignored)
 ├── .env.example              # Copy to .env
@@ -67,8 +78,8 @@ TornadoNet-App/
 ### 1. Install
 
 ```bash
-git clone https://github.com/crumeike/TornadoNet-App
-cd TornadoNet-App
+git clone https://github.com/crumeike/toral-app
+cd toral-app
 pip install -r requirements.txt
 ```
 
@@ -184,7 +195,7 @@ python docs/redesign/tools/security_check.py   # accounts, CORS, sign-in and key
 
 ## Citation
 
-If you use this work, please cite:
+If you use TORAL, please cite:
 
 ```bibtex
 @misc{toral,
@@ -193,14 +204,6 @@ If you use this work, please cite:
             Brown-Giammanco, Tanya and Lemson, Gerard and van de Lindt, John and Johnston, Blythe and
             Mitschang, Arik and Do, Trung},
   note   = {Preprint}
-}
-
-@misc{tornadonet2025,
-  title  = {TornadoNet: Real-Time Building Damage Detection with Ordinal Supervision},
-  year   = {2025},
-  note   = {CRADA CN-24-0590. Johns Hopkins University, University of Alabama,
-            University of South Alabama, Colorado State University, NIST.
-            \url{https://github.com/crumeike/TornadoNet}}
 }
 ```
 

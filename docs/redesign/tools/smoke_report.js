@@ -7,7 +7,7 @@
   try {
     await wait(2000);
     nav('analyze');
-    loadDemo('https://raw.githubusercontent.com/crumeike/TornadoNet-App/main/demos/demo1.jpg'); await (async()=>{for(let t=0;t<80&&!/Ready/.test(document.getElementById('prev-status').textContent);t++)await new Promise(r=>setTimeout(r,250));runAnalysis();})();
+    loadDemo('assets/demos/demo1.jpg'); await (async()=>{for(let t=0;t<80&&!/Ready/.test(document.getElementById('prev-status').textContent);t++)await new Promise(r=>setTimeout(r,250));runAnalysis();})();
     for (let t = 0; t < 120 && !(S.results && S.results.length); t++) await wait(500);
     nav('report'); await wait(400);
     ok($('rpt-tot').textContent.trim() === String(S.results.length), 'paper shows total structures (' + $('rpt-tot').textContent + ')');

@@ -3,7 +3,7 @@
   const ok = (cond, msg) => R.push((cond ? 'PASS ' : 'FAIL ') + msg);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const $ = (id) => document.getElementById(id);
-  const DEMO = 'https://raw.githubusercontent.com/crumeike/TornadoNet-App/main/demos/demo1.jpg';
+  const DEMO = 'assets/demos/demo1.jpg';
   const untilResults = async () => { let t = 0; while (!(S.results && S.results.length) && t < 120) { await wait(500); t++; } return t; };
   try {
     await wait(2000);

@@ -1,8 +1,8 @@
 """
-TornadoNet FastAPI Backend
+TORAL FastAPI backend
 CRADA CN-24-0590 | Johns Hopkins University, University of Alabama, University of South Alabama, Colorado State University, NIST
 
-Loads TornadoNet .pt checkpoints via Ultralytics and exposes:
+Loads TORAL and baseline detector checkpoints via Ultralytics and exposes:
   POST /predict         — single image inference
   POST /predict/batch   — multiple images
   GET  /health          — connection test + loaded models
@@ -54,7 +54,7 @@ def _best_device():
     return "cpu", "CPU (no GPU detected)", None
 
 DEVICE, DEVICE_TYPE, DEVICE_NAME = _best_device()
-print(f"[TornadoNet] Compute device: {DEVICE_TYPE}")
+print(f"[TORAL] Compute device: {DEVICE_TYPE}")
 
 import cv2
 import numpy as np
@@ -75,7 +75,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(message)s")
 # ── App ────────────────────────────────────────────────────────────────────────
 
 app = FastAPI(
-    title="TornadoNet Inference API",
+    title="TORAL API",
     description="Post-tornado building damage detection using IN-CORE DS0–DS4 classification",
     version="1.0.0",
 )
@@ -568,7 +568,7 @@ def load_model(model_id: str):
             )
 
     loader = RTDETR if meta["loader"] == "rtdetr" else YOLO
-    print(f"[TornadoNet] Loading '{model_id}' onto {DEVICE_TYPE} …")
+    print(f"[TORAL] Loading '{model_id}' onto {DEVICE_TYPE} …")
     t0 = time.perf_counter()
     model = loader(weights)
     # Warm up on the target device — this also moves internal tensors to DEVICE
@@ -577,7 +577,7 @@ def load_model(model_id: str):
         model(dummy, verbose=False, device=DEVICE)
     except Exception:
         pass  # warmup failure is non-fatal; inference will still use DEVICE
-    print(f"[TornadoNet] '{model_id}' ready in {time.perf_counter()-t0:.1f}s on {DEVICE_TYPE}")
+    print(f"[TORAL] '{model_id}' ready in {time.perf_counter()-t0:.1f}s on {DEVICE_TYPE}")
     _model_cache[model_id] = model
     return model
 
@@ -784,7 +784,7 @@ async def health():
 
 @app.get("/models", tags=["System"])
 async def list_models():
-    """Return metadata for all available TornadoNet models."""
+    """Return metadata for all available detection models."""
     return {
         mid: {k: v for k, v in meta.items() if k not in ("loader", "hf_filename")}
         for mid, meta in MODEL_REGISTRY.items()
@@ -1408,7 +1408,7 @@ async def predict(
     conf: float  = Query(default=0.25, ge=0.01, le=0.99, description="Confidence threshold"),
 ):
     """
-    Run TornadoNet inference on a single image.
+    Run detection on a single image.
 
     Returns:
     - `detections`: list of buildings with DS class, confidence, and bounding box
@@ -1432,7 +1432,7 @@ async def predict_batch(
     conf: float  = Query(default=0.25, ge=0.01, le=0.99),
 ):
     """
-    Run TornadoNet inference on multiple images.
+    Run detection on multiple images.
 
     Returns a list of per-image results in the same format as /predict,
     plus an aggregate damage distribution across all images.
@@ -1514,7 +1514,7 @@ async def predict_video_stream(
     agnostic_nms: bool = Query(default=True),
 ):
     """
-    Stream TornadoNet inference over an entire video using YOLO stream=True.
+    Stream detection over an entire video using YOLO stream=True.
 
     Returns Server-Sent Events (SSE): one JSON event per frame containing:
     - frame_idx, detections, detection_count, damage_distribution, annotated_image_b64

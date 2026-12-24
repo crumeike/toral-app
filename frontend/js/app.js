@@ -2508,7 +2508,7 @@ async function rpRunVLM() {
 
     try {
         // Always send the unannotated original frame so Claude cannot read
-        // TornadoNet's overlaid confidence scores and DS labels from the image.
+        // TORAL's overlaid confidence scores and DS labels from the image.
         let srcFile;
         if (frame.originalB64) {
             // Backend returned the pre-annotation frame (image and video modes)
@@ -3428,7 +3428,7 @@ async function genReport(){
         return;
     }
 
-  // ── CALL 2: VLM–TornadoNet comparison (separate, only if toggled) ─────────
+  // ── CALL 2: VLM–TORAL comparison (separate, only if toggled) ─────────
   const vlmSection = document.getElementById('section-vlm');
   const vlmOutput = S.activeContext === 'survey' ? document.getElementById('rp-vlm-output') : document.getElementById('vlm-output');
   const vlmAvailable = S.activeContext === 'survey' ? (SR.vlmHtml || '').trim().length > 0 : (vlmOutput && vlmOutput.innerHTML.trim().length > 0);
@@ -3573,9 +3573,9 @@ function fillReport(){
 // function loadDemo(){document.getElementById('preview-placeholder').classList.add('hidden');document.getElementById('preview-wrap').classList.remove('hidden');S._img=null;runAnalysis();}
 
 const DEMOS = [
-    {name: 'Demo 1', url: 'https://raw.githubusercontent.com/crumeike/TornadoNet-App/main/demos/demo1.jpg'},
-    {name: 'Demo 2', url: 'https://raw.githubusercontent.com/crumeike/TornadoNet-App/main/demos/demo2.jpg'},
-    {name: 'Demo 3', url: 'https://raw.githubusercontent.com/crumeike/TornadoNet-App/main/demos/demo3.jpg'},
+    {name: 'Demo 1', url: 'assets/demos/demo1.jpg'},
+    {name: 'Demo 2', url: 'assets/demos/demo2.jpg'},
+    {name: 'Demo 3', url: 'assets/demos/demo3.jpg'},
 ];
 
 function loadDemo(url, btn) {
@@ -3583,7 +3583,12 @@ function loadDemo(url, btn) {
     // Selecting a demo only loads it; detection waits for the Analyze button, as with your own images.
     document.querySelectorAll('.az-demo').forEach(b => b.classList.toggle('selected', (b.getAttribute('onclick') || '').includes(url)));
     S.demoSelected = url;
+    // Demo images ship with the app (assets/demos). A page opened straight from disk cannot fetch local
+    // files, so it falls back to the copy on GitHub.
+    const remote = 'https://raw.githubusercontent.com/crumeike/toral-app/main/frontend/' + url;
     fetch(url)
+        .then(r => { if (!r.ok) throw new Error(r.status); return r; })
+        .catch(() => fetch(remote))
         .then(r => r.blob())
         .then(blob => {
             const filename = url.split('/').pop();
@@ -3672,7 +3677,7 @@ function exportCSV(){
   const csv = rows.map(r => r.map(v => typeof v==='string'&&v.includes(',') ? `"${v}"` : v).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = 'data:text/csv,' + encodeURIComponent(csv);
-  a.download = `tornadonet_${S.activeContext}_results.csv`;
+  a.download = `toral_${S.activeContext}_results.csv`;
   a.click();
   OPS.reviewStatus = 'approved';
   refreshContextUI();
@@ -3776,7 +3781,7 @@ function initAutoConnect(){
 function saveSettings(){S.keys.claude=document.getElementById('k-claude').value;S.keys.openai=document.getElementById('k-openai').value;S.keys.gemini=document.getElementById('k-gemini').value;S.keys.grok=document.getElementById('k-grok').value;S.keys.groq=document.getElementById('k-groq').value;saveUiPrefs();queuePersistence('settings');const btn=document.querySelector('#v-settings .btn-p');btn.textContent='Saved';setTimeout(()=>btn.textContent='Save',1800);}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 const DASH={benchExpanded:true,queueFilter:'all',queueSort:'severity'};
-// Pre-computed TornadoNet dataset statistics (train/valid/test splits)
+// Pre-computed TORAL dataset statistics (train/valid/test splits)
 const TN_DATASET_STATS = {
   train: {
     n_images: 2333, n_buildings: 6184,
@@ -4688,7 +4693,7 @@ function rpExportGeoJSON() {
     });
   });
   const geojson = { type: 'FeatureCollection', features, metadata: { generator: 'TORAL', date: new Date().toISOString() } };
-  rpDownload(JSON.stringify(geojson, null, 2), `tornadonet_survey_${new Date().toISOString().slice(0,10)}.geojson`, 'application/json');
+  rpDownload(JSON.stringify(geojson, null, 2), `toral_survey_${new Date().toISOString().slice(0,10)}.geojson`, 'application/json');
 }
 
 // ── KML export ─────────────────────────────────────────────
@@ -4725,7 +4730,7 @@ ${placemarks}  <Placemark>
   </Placemark>
 </Document>
 </kml>`;
-  rpDownload(kml, `tornadonet_survey_${new Date().toISOString().slice(0,10)}.kml`, 'application/vnd.google-earth.kml+xml');
+  rpDownload(kml, `toral_survey_${new Date().toISOString().slice(0,10)}.kml`, 'application/vnd.google-earth.kml+xml');
 }
 
 function rpDownload(content, filename, type) {

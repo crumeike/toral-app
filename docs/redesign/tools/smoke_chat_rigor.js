@@ -9,7 +9,7 @@
   const lastReply = () => { const n = [...document.querySelectorAll('#chat-msgs .cm.a .cb')].pop()?.cloneNode(true); n?.querySelectorAll('.cm-citations').forEach((x) => x.remove()); return (n?.innerText || '').trim(); };
   const ask = async (q) => { $('chat-in').value = q; sendMsg(); await wait(300); for (let t = 0; t < 600 && document.querySelector('#chat-msgs .pulse'); t++) await wait(500); return lastReply(); };
   const analyzeDemo = async (n) => {
-    S.results = []; loadDemo(`https://raw.githubusercontent.com/crumeike/TornadoNet-App/main/demos/demo${n}.jpg`); await (async()=>{for(let t=0;t<80&&!/Ready/.test(document.getElementById('prev-status').textContent);t++)await new Promise(r=>setTimeout(r,250));runAnalysis();})();
+    S.results = []; loadDemo(`assets/demos/demo${n}.jpg`); await (async()=>{for(let t=0;t<80&&!/Ready/.test(document.getElementById('prev-status').textContent);t++)await new Promise(r=>setTimeout(r,250));runAnalysis();})();
     for (let t = 0; t < 180 && !(S.results && S.results.length); t++) await wait(500);
   };
   const WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen'];
