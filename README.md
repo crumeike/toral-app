@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/assets/toral-demo.mp4"><img src="docs/assets/toral-demo.webp" width="860" alt="TORAL demo: analyze a street-view photo, replay a geotagged survey on the map, and turn it into a report"></a>
+  <a href="docs/assets/toral-demo.mp4"><img src="docs/assets/toral-demo.webp" width="860" alt="TORAL demo: analyze a street-view photo, ask the assistant about the results, replay a geotagged survey on the map, and turn it into a report"></a>
   <br><sub><a href="docs/assets/toral-demo.mp4">Watch the full demo (1.5 min)</a></sub>
 </p>
 
