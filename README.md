@@ -234,8 +234,6 @@ TORAL outputs are decision support. Verify damage states in the field before ope
 
 ## License
 
-Copyright (C) 2026 Robinson Umeike.
-
 TORAL is free software, released under the [GNU Affero General Public License v3.0](LICENSE). You may use, modify and share it; if you distribute a modified version, or run one as a service that others use over a network, you must make its source code available under the same license.
 
 The [model checkpoints](https://huggingface.co/crumeike/toral-checkpoints) and the [research code](https://github.com/crumeike/TORAL) are published separately, each with its own terms.
