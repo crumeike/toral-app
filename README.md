@@ -2,10 +2,10 @@
 
 **Automated street-level building damage detection for post-tornado disaster assessment.**
 
-TornadoNet-App is an AI-powered assessment tool combining fine-tuned object detection models with LLM-based structural analysis. It classifies building damage according to the [IN-CORE](https://incore.ncsa.illinois.edu/) DS0–DS4 framework for wood-frame residential archetypes (T1–T5), producing structured outputs suitable for NIST/FEMA reporting workflows.
+TornadoNet-App is an AI-powered assessment tool combining fine-tuned object detection models with LLM-based structural analysis. It classifies building damage according to the [IN-CORE](https://incore.ncsa.illinois.edu/) DS0–DS4 framework for wood-frame residential archetypes (T1–T5), producing structured outputs suitable for post-event reporting workflows.
 
-Built under CRADA CN-24-0590 in collaboration with Johns Hopkins University, the University of Alabama, the University of South Alabama, and NIST.
-
+Built under CRADA CN-24-0590 in collaboration with Johns Hopkins University, the University of Alabama, the University of South Alabama, Colorado State University and NIST.
+  6UG,HV -0--7\\/W
 ---
 
 ## Features
@@ -14,22 +14,23 @@ Built under CRADA CN-24-0590 in collaboration with Johns Hopkins University, the
 - **IN-CORE DS0–DS4 classification**: five-level damage states for wood-frame buildings (archetypes T1–T5)
 - **Bounding box detection preview**: color-coded boxes drawn on uploaded images; click any detection row to highlight its building
 - **AI structural assessment**: Claude, GPT-4o, Gemini, or Grok analyze each detected building using the T1–T5 decision matrix (roof covering, window/door, roof sheathing, roof-to-wall connection) and return a final DS assignment per element
-- **NIST-style report generation**: auto-generated damage narrative and response recommendations exportable as PDF
+- **Report generation**: auto-generated damage narrative and response recommendations exportable as PDF
 - **AI triage assistant**: conversational assistant grounded in session detections and the IN-CORE framework
 - **Video frame extraction**: select keyframes from dashcam or 360° video for single-frame inference
 - **Multi-provider LLM support**: Anthropic, OpenAI, Google, xAI
+- **Ops and governance primitives**: incidents, session snapshots, audit logs, exports, and basic role-based access flows
 
 ---
 
 ## Models
 
-All checkpoints are available on HuggingFace: [`crumeike/tornadonet-checkpoints`](https://huggingface.co/crumeike/tornadonet-checkpoints)
+All checkpoints are available on HuggingFace: [`crumeike/toral-checkpoints`](https://huggingface.co/crumeike/toral-checkpoints)
 
 | Model | mAP@0.5 | Ordinal Acc | MAOE | FPS | Notes | Download* |
 |---|---|---|---|---|---|---|
-| RT-DETR-L + Ordinal (ψ=0.5, K=1) | 44.70% | 91.15% | 0.56 | 78 | Best severity grading |[📥](https://huggingface.co/crumeike/tornadonet-checkpoints/tree/main/tornadonet-rtdetr-l-ordinal-psi0.5-k1)|
-| YOLO11x Baseline | 46.05% | 85.20% | 0.76 | 66 | Best detection mAP |[📥](https://huggingface.co/crumeike/tornadonet-checkpoints/tree/main/tornadonet-yolo11-x-baseline)| 
-| YOLO11n Baseline | 41.14% | 84.79% | 0.77 | 239 | Fastest, field-deployable |[📥](https://huggingface.co/crumeike/tornadonet-checkpoints/tree/main/tornadonet-yolo11-n-baseline)| 
+| RT-DETR-L + Ordinal (ψ=0.5, K=1) | 44.70% | 91.15% | 0.56 | 78 | Best severity grading |[📥](https://huggingface.co/crumeike/toral-checkpoints/tree/main/tornadonet-v1/tornadonet-rtdetr-l-ordinal-psi0.5-k1)|
+| YOLO11x Baseline | 46.05% | 85.20% | 0.76 | 66 | Best detection mAP |[📥](https://huggingface.co/crumeike/toral-checkpoints/tree/main/tornadonet-v1/tornadonet-yolo11-x-baseline)| 
+| YOLO11n Baseline | 41.14% | 84.79% | 0.77 | 239 | Fastest, field-deployable |[📥](https://huggingface.co/crumeike/toral-checkpoints/tree/main/tornadonet-v1/tornadonet-yolo11-n-baseline)| 
 
 \* *Values represent mean ± std across 3 random seeds (paper). Downloaded checkpoints are from the best-performing seed.*
 
@@ -67,7 +68,7 @@ pip install -r requirements.txt
 
 ### 2. Download checkpoints
 
-Download the relevant `.pt` files from [HuggingFace](https://huggingface.co/crumeike/tornadonet-checkpoints) and place them in `checkpoints/`:
+Download the relevant `.pt` files from [HuggingFace](https://huggingface.co/crumeike/toral-checkpoints) and place them in `checkpoints/`:
 
 ```
 checkpoints/
@@ -86,6 +87,16 @@ cp .env.example .env
 # Edit .env and add your API keys
 ```
 
+**Accounts.** Set `TORAL_ADMIN_PASSWORD` (and optionally `TORAL_REVIEWER_PASSWORD`, `TORAL_ANALYST_PASSWORD`, 8 characters or more) before the first start. If you leave it blank, the server creates an `admin` account with a random password and prints it once in its log. More users can be added in Settings > Users and roles.
+
+**Sharing the server.** Your API keys never leave the server, but anyone who can reach it can make it spend them. If anyone else can reach the server (a hosted deployment or a tunnel such as ngrok), also set:
+
+- `TORAL_SERVER_KEYS=off`, so the server never uses your provider keys: every user pastes their own key in Settings, and TORAL detection, the built-in report and Ollama models need none;
+- `TORAL_REQUIRE_SIGNIN=1`, so saved sessions, Cases, chat history and AI requests that use the server's provider keys require an account (guests can still run TORAL, local Ollama models, or their own key);
+- `TORAL_AI_LIMIT_PER_HOUR` (default 60) to cap each user's AI requests on the server's keys;
+- `TORAL_CORS_ORIGINS` to the site(s) that serve the frontend, if it is not the app served by this server at `/app`;
+- optionally a strong `APP_ADMIN_TOKEN` to protect the ops endpoints.
+
 ### 4. Start the backend
 
 ```bash
@@ -96,7 +107,7 @@ The API will be available at `http://localhost:8000`. Visit `http://localhost:80
 
 ### 5. Open the frontend
 
-Open `frontend/index.html` in your browser, paste your Anthropic API key in Settings, set the TornadoNet URL to `http://localhost:8000`, and click Test connection.
+Go to `http://localhost:8000/app/`. The app connects to the server it is served from. (Opening `frontend/index.html` directly from disk also works; it connects to `http://localhost:8000`.) Provider keys can be set in `.env` or pasted per browser in Settings.
 
 ---
 
@@ -166,7 +177,7 @@ If you use TornadoNet in your research, please cite:
   title   = {TornadoNet: Real-Time Building Damage Detection with Ordinal Supervision},
   year    = {2025},
   note    = {CRADA CN-24-0590. Johns Hopkins University, University of Alabama,
-             University of South Alabama, NIST.
+             University of South Alabama, Colorado State University, NIST.
              \url{https://github.com/crumeike/TornadoNet}}
 }
 ```
@@ -178,6 +189,12 @@ If you use TornadoNet in your research, please cite:
 This work was supported by the Center for Risk-Based Community Resilience Planning, a NIST-funded Center of Excellence (Cooperative Agreement 70NANB15H044), and SciServer (NSF Award ACI-1261715) at Johns Hopkins University.
 
 ---
+
+## Disclaimer
+
+Certain equipment, instruments, software, or materials are identified in this repository and application in order to specify the procedure adequately. Such identification is not intended to imply recommendation or endorsement of any product or service by NIST, nor is it intended to imply that the materials or equipment identified are necessarily the best available for the purpose.
+
+TORAL outputs are decision support. Verify damage states in the field before operational use.
 
 ## License
 

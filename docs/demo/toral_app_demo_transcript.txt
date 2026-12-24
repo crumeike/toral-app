@@ -1,0 +1,28 @@
+Detections:
+Building 1: DS4 59% x 9-313 of 987
+Building 2: DS4 46% x 454-557 of 987
+Building 3: DS4 41% x 571-830 of 987
+Building 4: DS4 35% x 0-82 of 987
+Building 5: DS4 16% x 366-414 of 987
+Building 6: DS2 33% x 776-987 of 987
+
+Assistant reply:
+I'd send the team to Building 1 first (far left, DS4 at 59%). It's the most confident DS4 in the image, and the photo backs it up. The upper roof and gable framing are open to the sky and the upper-storey cladding is stripped. If the team confirms that the roof structure has lifted or that a roof-to-wall connection has failed, it's DS4 regardless of the walls still standing.
+
+There's also a vehicle parked right in front, which suggests people may be going in and out. An open, damaged structure plus possible occupants makes it the top life-safety check.
+
+Building 2 next (centre, DS4 at 46%). This two-storey house looks like it's lost its whole roof, leaving the walls standing with nothing on top. Walls with no roof holding them in place can fall in more wind or rain. The chairs on the porch suggest people are using it, so I'd mark it to keep people out until it's checked.
+
+After that:
+
+Building 3 (DS4, 41%): Part of it is already under a blue tarp. The team should check whether this is really a roof structure or connection failure (DS4) or loss of covering or sheathing that's been tarped (DS2–DS3). If no roof-to-wall connection has failed, it drops below DS4 when the lost sheathing is 35% of the roof area or less. More than 3 lost sheathing sections is DS3, and 1–3 sections is DS2.
+Building 6 (DS2, 33%): Its box overlaps Building 3's (79–84% of the width), so confirm the two detections are pinned to the right houses.
+Buildings 4 and 5 (DS4 at 35% and 16%): Building 5 is far back and the confidence is very low, so treat it as unverified rather than a priority.
+
+Before anyone walks the block: what looks like a line lying across the foreground lawn should be treated as live until the utility clears it.
+
+Sources
+bams-BAMS-D-23-0036.1
+NIST.TN.2242
+nistir4359
+nbstechnicalnote1426
