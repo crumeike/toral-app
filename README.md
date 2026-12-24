@@ -1,4 +1,9 @@
-<h1 align="center"><img src="frontend/assets/toral-mark.svg" width="40" align="center" alt=""> TORAL</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/toral-wordmark-dark.png">
+    <img src="docs/assets/toral-wordmark-light.png" height="52" alt="TORAL">
+  </picture>
+</h1>
 
 <p align="center">
   <b>Street-level building damage assessment after tornadoes.</b><br>
