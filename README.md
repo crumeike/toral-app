@@ -236,6 +236,6 @@ TORAL outputs are decision support. Verify damage states in the field before ope
 
 Copyright (C) 2026 Robinson Umeike.
 
-TORAL is free software, released under the [GNU Affero General Public License v3.0](LICENSE). You may use, modify and share it; if you distribute a modified version, or run one as a service that others use over a network, you must make its source code available under the same license. The detection models run on [Ultralytics](https://github.com/ultralytics/ultralytics), which is also AGPL-3.0.
+TORAL is free software, released under the [GNU Affero General Public License v3.0](LICENSE). You may use, modify and share it; if you distribute a modified version, or run one as a service that others use over a network, you must make its source code available under the same license.
 
 Model checkpoints and the dataset are published separately on Hugging Face, each with its own terms.
