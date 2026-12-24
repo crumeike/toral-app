@@ -294,10 +294,18 @@
   });
 
   /* ---------------- Toast ---------------- */
-  function toast(message, ms = 3200) {
+  // action: optional { label, run } shown as a button in the toast.
+  function toast(message, ms = 3200, action) {
     const region = $('toast-region'); if (!region) return;
     const el = document.createElement('div');
-    el.className = 'toast'; el.textContent = message;
+    el.className = 'toast';
+    const text = document.createElement('span'); text.textContent = message; el.appendChild(text);
+    if (action && action.label && typeof action.run === 'function') {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'toast-action'; b.textContent = action.label;
+      b.onclick = () => { el.remove(); action.run(); };
+      el.appendChild(b);
+    }
     region.appendChild(el);
     setTimeout(() => el.remove(), ms);
   }

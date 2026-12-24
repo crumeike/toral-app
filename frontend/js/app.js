@@ -309,6 +309,7 @@ function buildPersistableContext(ctx){
       activeThreadKey: SR.activeThreadKey || '',
       resultsModel: SR.resultsModel || '',
       reportPlace: SR.reportPlace || '',
+      reportDraft: SR.reportDraft || null,
     };
   }
   return {
@@ -321,6 +322,7 @@ function buildPersistableContext(ctx){
     reportEvent: S.reportEvent || '',
     activeThreadKey: S.activeThreadKey || '',
     resultsModel: S.resultsModel || '',
+    reportDraft: S.reportDraft || null,
   };
 }
 function serializeAppState(){
@@ -598,6 +600,7 @@ function saveUiPrefs(){
       authUser: AUTH.user?.username || '',
       sidebarCollapsed,
       fieldMode: document.documentElement.hasAttribute('data-field'),
+      autoReport: AUTO_REPORT,
     }));
   } catch (_) {}
 }
@@ -621,6 +624,7 @@ function restoreUiPrefs(){
   try {
     const prefs = JSON.parse(localStorage.getItem(APP_PREFS_KEY) || '{}');
     sidebarCollapsed = !!prefs.sidebarCollapsed;
+    setAutoReport(!!prefs.autoReport);
     applyTheme(prefs.themeMode || themeMode || 'system');
     const apiUrlEl = document.getElementById('api-url');
     if (apiUrlEl) {
@@ -1449,6 +1453,7 @@ function resetAssessForBlankSession(){
 }
 function resetReportForBlankSession(){
   S.reportEvent = ''; SR.reportEvent = ''; SR.reportPlace = '';
+  S.reportDraft = null; SR.reportDraft = null;
   document.getElementById('rpt-date').textContent = `Generated ${new Date().toLocaleString('en-US',{year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}`;
   document.getElementById('rpt-tot').textContent = '—';
   document.getElementById('rpt-model').textContent = '—';
@@ -1946,6 +1951,7 @@ async function runAnalysis() {
       addImageResults(`${activeFile.name}|${activeFile.size}|${activeFile.lastModified}|${videoData.timestamp_sec ?? 0}`, videoRes);
       document.getElementById('sb-cnt').innerHTML = `<div class="dot dg"></div>${S.imgs} image${S.imgs>1?'s':''} analyzed`;
       refreshContextUI();
+      autoWriteReport(S);
       if (S.vlmOn) document.getElementById('vlm-card').classList.add('hidden');
       document.getElementById('sb-sim-status').textContent = 'TORAL: live mode';
       document.getElementById('sb-sim-status').previousElementSibling.className = 'dot dg';
@@ -2044,6 +2050,7 @@ async function runAnalysis() {
     addImageResults(`${activeFile.name}|${activeFile.size}|${activeFile.lastModified}`, res);
     document.getElementById('sb-cnt').innerHTML = `<div class="dot dg"></div>${S.imgs} image${S.imgs>1?'s':''} analyzed`;
     refreshContextUI();
+    autoWriteReport(S);
 
     if (S.vlmOn && fileInput.files.length > 0) await runVLM(res);
     // Update status to live mode after successful backend response
@@ -3300,7 +3307,8 @@ function builtinReport(ctx){
   const mean = n ? items.reduce((a, it) => a + (+String(it.ds).slice(2) || 0), 0) / n : 0;
   const confs = items.map(it => it.conf), low = items.filter(it => it.conf < 0.3);
   const event = (ctx.reportEvent || '').trim(), place = (ctx.reportPlace || '').trim();
-  const captured = document.getElementById('rpt-captured')?.textContent.trim();
+  // The capture date is shown for the session on screen; a report written in the background leaves it out.
+  const captured = getActiveData() === ctx ? document.getElementById('rpt-captured')?.textContent.trim() : '';
   const frames = isSurvey ? (ctx.imgs || (typeof RP !== 'undefined' ? RP.frames.length : 0)) : 0;
 
   const p1 = `${event ? event + '. ' : ''}TORAL assessed ${plural(n, 'building')} ${isSurvey ? `in ${plural(frames, 'survey frame')}` : 'in the analyzed imagery'}${place ? ` near ${place}` : ''}${captured ? `, imaged on ${captured}` : ''}. `
@@ -3333,7 +3341,71 @@ function writeBuiltinReport(ctx, note){
   document.getElementById('rpt-recs').innerHTML = formatReportRecommendations(r.recommendations);
   const lbl = document.getElementById('gen-lbl'), sp = document.getElementById('gen-sp');
   if (lbl) lbl.textContent = 'Regenerate'; if (sp) sp.classList.add('hidden');
+  saveReportDraft(ctx, 'builtin');
   queuePersistence('report-builtin');
+}
+// ── Report drafts and auto-generated reports ─────────────────────────────────
+// Analyze and Survey each keep their own report text, saved with the session, so switching the
+// report's source never shows one session's narrative beside the other's numbers.
+const REPORT_PARTS = { narr: 'rpt-narr', recs: 'rpt-recs', arch: 'rpt-archetype', vlm: 'rpt-vlm' };
+function reportSignature(ctx){
+  const r = getContextResults(ctx);
+  const sum = r.reduce((a, x) => a + (+String(x.ds).slice(2) || 0) * 1000 + Math.round((+x.conf || 0) * 100), 0);
+  return `${r.length}|${getContextBuildings(ctx) || 0}|${ctx.resultsModel || ''}|${sum}`;
+}
+function saveReportDraft(ctx, by){
+  const d = { by, at: new Date().toISOString(), sig: reportSignature(ctx) };
+  Object.entries(REPORT_PARTS).forEach(([k, id]) => { d[k] = document.getElementById(id)?.innerHTML || ''; });
+  ctx.reportDraft = d;
+}
+function restoreReportDraft(ctx){
+  const d = ctx.reportDraft, el = (id) => document.getElementById(id);
+  const has = getContextResults(ctx).length > 0;
+  if (d && d.narr) {
+    const stale = has && d.sig !== reportSignature(ctx)
+      ? '<p class="rpt-note">Written before the latest results. Select Regenerate to update it.</p>' : '';
+    el('rpt-narr').innerHTML = stale + d.narr;
+    el('rpt-recs').innerHTML = d.recs || '';
+    el('rpt-archetype').innerHTML = d.arch || '';
+    el('rpt-vlm').innerHTML = d.vlm || '';
+  } else {
+    el('rpt-narr').textContent = has
+      ? 'No report written yet for this session. Select Write with AI, or choose Built-in for an instant summary.'
+      : 'Analyze an image or run a survey before generating a report.';
+    ['rpt-recs', 'rpt-archetype', 'rpt-vlm'].forEach(id => { if (el(id)) el(id).innerHTML = ''; });
+  }
+  const lbl = el('gen-lbl'), sp = el('gen-sp');
+  if (lbl && sp && sp.classList.contains('hidden')) lbl.textContent = d && d.narr ? 'Regenerate' : 'Write with AI';
+}
+let AUTO_REPORT = false;
+function setAutoReport(on){
+  AUTO_REPORT = !!on;
+  document.getElementById('set-autoreport-switch')?.setAttribute('aria-checked', String(AUTO_REPORT));
+}
+function toggleAutoReport(){
+  setAutoReport(!AUTO_REPORT);
+  saveUiPrefs();
+  window.Shell?.toast?.(AUTO_REPORT ? 'Reports will be written automatically after each analysis.' : 'Automatic reports turned off.');
+}
+// After a batch finishes (Analyze, a survey folder or video, a re-run, a live survey), write that
+// session's report with the built-in writer: instant, free and offline. An AI draft is one click away.
+function autoWriteReport(ctx){
+  if (!AUTO_REPORT || !getContextResults(ctx).length) return false;
+  const r = builtinReport(ctx);
+  const note = 'Written automatically by the built-in writer after the latest analysis. For an AI-written draft, choose a model under Writing and select Regenerate.';
+  ctx.reportDraft = {
+    by: 'auto', at: new Date().toISOString(), sig: reportSignature(ctx),
+    narr: `<p class="rpt-note">${escapeHtml(note)}</p>` + reportTextToHtml(r.narrative),
+    recs: formatReportRecommendations(r.recommendations), arch: '', vlm: '',
+  };
+  const isSurvey = ctx === SR;
+  const onScreen = S.view === 'report' && getActiveData() === ctx;
+  if (onScreen) fillReport();
+  else window.Shell?.toast?.(`${isSurvey ? 'Survey' : 'Analyze'} report written.`, 6000, {
+    label: 'Open report', run: () => { setActiveContext(isSurvey ? 'survey' : 'assess'); nav('report'); },
+  });
+  queuePersistence('report-auto');
+  return true;
 }
 async function genReport(){
   const ctx = getActiveData();
@@ -3497,6 +3569,8 @@ async function genReport(){
 
       lbl.textContent = 'Regenerate';
       sp.classList.add('hidden');
+      saveReportDraft(ctx, 'ai');
+      queuePersistence('report-ai');
 }
 
 function fillReport(){
@@ -3567,6 +3641,7 @@ function fillReport(){
   const summaryEl = document.getElementById('rpt-summary');
   if (summaryEl) summaryEl.innerHTML = summaryHtml;
   document.getElementById('rpt-summary-card')?.toggleAttribute('hidden', !summaryHtml);
+  restoreReportDraft(ctx);
 
   refreshContextUI();
 }
@@ -5203,6 +5278,7 @@ function rpStreamComplete(enableReplay) {
     }));
     SR.aggregateResults = RP.frames.flatMap(f => (f.detections || []).map(d => ({ ...d })));
     SR.totalBuildings = SR.aggregateResults.length;
+    autoWriteReport(SR);
     document.getElementById('rp-frame-badge').textContent = 'Replay ready - press play';
     if (RP.mapInited) rpBuildMapOverlays();
   }
@@ -5363,6 +5439,7 @@ async function rpLoadFolder(files) {
   const crit  = RP.frames.reduce((s, f) => s + f.detections.filter(d => d.ds === 'DS3' || d.ds === 'DS4').length, 0);
   SR.aggregateResults = RP.frames.flatMap(f => (f.detections || []).map(d => ({ ...d })));
   SR.totalBuildings = bldgs;
+  autoWriteReport(SR);
   const gpsCount = RP.frames.filter(f => f.hasGps).length;
   document.getElementById('rps-frames').textContent = total;
   document.getElementById('rps-bldg').textContent = bldgs;
@@ -6703,6 +6780,7 @@ function liveSurveyStop() {
     if (RP.mapInited) rpBuildMapOverlays();
     document.getElementById('rp-prog-msg').textContent =
       `Live survey complete — ${RV.storedFrames.length} frames captured`;
+    autoWriteReport(SR);
   }
 }
 

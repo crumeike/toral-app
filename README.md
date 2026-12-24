@@ -7,13 +7,19 @@
 <p align="center"><b>Street-level building damage assessment after tornadoes.</b></p>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2603.11557"><img src="https://img.shields.io/badge/paper-arXiv%202603.11557-b31b1b" alt="Paper: arXiv 2603.11557"></a>
+  <a href="https://huggingface.co/crumeike/toral-checkpoints"><img src="https://img.shields.io/badge/checkpoints-Hugging%20Face-ffcc4d" alt="Checkpoints on Hugging Face"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-0a7bbb" alt="License: AGPL-3.0"></a>
+</p>
+
+<p align="center">
   <a href="docs/assets/toral-demo.mp4"><img src="docs/assets/toral-demo.webp" width="860" alt="TORAL demo: analyze a street-view photo, replay a geotagged survey on the map, and turn it into a report"></a>
   <br><sub><a href="docs/assets/toral-demo.mp4">Watch the full demo (1.5 min)</a></sub>
 </p>
 
 TORAL detects buildings in street-view photos and video, grades each one on the [IN-CORE](https://incore.ncsa.illinois.edu/) DS0–DS4 damage scale for wood-frame archetypes T1–T5, and turns the results into a map, a report and a grounded assistant you can question. It runs on a laptop, works offline for detection and reporting, and can use cloud or local AI models for written analysis.
 
-Built under CRADA CN-24-0590 in collaboration with Johns Hopkins University, the University of Alabama, the University of South Alabama, Colorado State University and NIST.
+TORAL is the application of the method in the paper [*TORAL: Transfer of ORdinal supervision Across reaL-time detectors for building damage assessment*](https://arxiv.org/abs/2603.11557).
 
 ---
 
@@ -40,7 +46,7 @@ All checkpoints are on Hugging Face: [`crumeike/toral-checkpoints`](https://hugg
 | YOLO11x | 46.05% | 85.20% | 0.76 | 66 | Detector only; best detection mAP |
 | YOLO11n | 41.14% | 84.79% | 0.77 | 239 | Detector only; fastest, for low-power devices |
 
-*Means across 3 random seeds; downloaded checkpoints are from one seed. FPS is measured on one NVIDIA A100 GPU at batch size 1, and for TORAL includes grading every building (54 ms per image). MAOE is the mean absolute ordinal error in damage states (lower is better). TORAL figures are from the TORAL paper; the detector-only figures are from the baseline study that preceded it.*
+*Means across 3 random seeds, from the [TORAL paper](https://arxiv.org/abs/2603.11557); downloaded checkpoints are from one seed. FPS is measured on one NVIDIA A100 GPU at batch size 1, and for TORAL includes grading every building (54 ms per image). MAOE is the mean absolute ordinal error in damage states (lower is better). The detector-only figures are from the baseline study that preceded it.*
 
 Evaluated on street-view images collected after the December 2021 Midwest tornado outbreak.
 
@@ -203,7 +209,10 @@ If you use TORAL, please cite:
   author = {Umeike, Robinson and Pham, Cuong and Hausen, Ryan and Dao, Thang and Crawford, Shane and
             Brown-Giammanco, Tanya and Lemson, Gerard and van de Lindt, John and Johnston, Blythe and
             Mitschang, Arik and Do, Trung},
-  note   = {Preprint}
+  year   = {2026},
+  eprint = {2603.11557},
+  archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2603.11557}
 }
 ```
 
@@ -211,7 +220,7 @@ If you use TORAL, please cite:
 
 ## Acknowledgments
 
-This work was supported by the Center for Risk-Based Community Resilience Planning, a NIST-funded Center of Excellence (Cooperative Agreement 70NANB15H044), and SciServer (NSF Award ACI-1261715) at Johns Hopkins University.
+TORAL was developed under Cooperative Research and Development Agreement CN-24-0590, a research collaboration among the University of Alabama, Johns Hopkins University, the University of South Alabama and the National Institute of Standards and Technology. We acknowledge the Center for Risk-Based Community Resilience Planning, a NIST-funded Center of Excellence (Cooperative Agreement 70NANB15H044), for providing the street-view imagery dataset, and SciServer (sciserver.org), developed at Johns Hopkins University and funded by NSF Award ACI-1261715, for computational resources. Naming these institutions acknowledges the collaboration; it does not imply that they endorse this software.
 
 ---
 
@@ -223,4 +232,8 @@ TORAL outputs are decision support. Verify damage states in the field before ope
 
 ## License
 
-See [LICENSE](LICENSE) for terms. Model checkpoints and dataset are released for research use.
+Copyright (C) 2026 Robinson Umeike.
+
+TORAL is free software, released under the [GNU Affero General Public License v3.0](LICENSE). You may use, modify and share it, including commercially; if you distribute a modified version, or run one as a service that others use over a network, you must make its source code available under the same license. The detection models run on [Ultralytics](https://github.com/ultralytics/ultralytics), which is also AGPL-3.0.
+
+Model checkpoints and the dataset are published separately on Hugging Face, each with its own terms.
