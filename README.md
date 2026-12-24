@@ -1,12 +1,7 @@
-<p align="center">
-  <img src="frontend/assets/toral-mark.svg" width="88" alt="TORAL logo">
-</p>
-
-<h1 align="center">TORAL</h1>
-
-<p align="center"><b>Street-level building damage assessment after tornadoes.</b></p>
+<h1 align="center"><img src="frontend/assets/toral-mark.svg" width="40" align="center" alt=""> TORAL</h1>
 
 <p align="center">
+  <b>Street-level building damage assessment after tornadoes.</b><br>
   <a href="https://arxiv.org/abs/2603.11557"><img src="https://img.shields.io/badge/paper-arXiv%202603.11557-b31b1b" alt="Paper: arXiv 2603.11557"></a>
   <a href="https://huggingface.co/crumeike/toral-checkpoints"><img src="https://img.shields.io/badge/checkpoints-Hugging%20Face-ffcc4d" alt="Checkpoints on Hugging Face"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-0a7bbb" alt="License: AGPL-3.0"></a>
@@ -238,4 +233,4 @@ Copyright (C) 2026 Robinson Umeike.
 
 TORAL is free software, released under the [GNU Affero General Public License v3.0](LICENSE). You may use, modify and share it; if you distribute a modified version, or run one as a service that others use over a network, you must make its source code available under the same license.
 
-Model checkpoints and the dataset are published separately on Hugging Face, each with its own terms.
+The model checkpoints (on Hugging Face) and the research code (on GitHub) are published separately, each with its own terms.
