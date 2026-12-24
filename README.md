@@ -1,64 +1,70 @@
-# TornadoNet-App
+# TORAL App (TornadoNet-App)
 
-**Automated street-level building damage detection for post-tornado disaster assessment.**
+**Street-level building damage assessment after tornadoes.**
 
-TornadoNet-App is an AI-powered assessment tool combining fine-tuned object detection models with LLM-based structural analysis. It classifies building damage according to the [IN-CORE](https://incore.ncsa.illinois.edu/) DS0–DS4 framework for wood-frame residential archetypes (T1–T5), producing structured outputs suitable for post-event reporting workflows.
+TORAL detects buildings in street-view photos and video, grades each one on the [IN-CORE](https://incore.ncsa.illinois.edu/) DS0–DS4 damage scale for wood-frame archetypes T1–T5, and turns the results into a map, a report and a grounded assistant you can question. It runs on a laptop, works offline for detection and reporting, and can use cloud or local AI models for written analysis.
 
 Built under CRADA CN-24-0590 in collaboration with Johns Hopkins University, the University of Alabama, the University of South Alabama, Colorado State University and NIST.
-  6UG,HV -0--7\\/W
+
 ---
 
 ## Features
 
-- **Three TornadoNet detection models**: RT-DETR-L with ordinal supervision (best severity grading), YOLO11x (best mAP), and YOLO11n (fastest, field-deployable)
-- **IN-CORE DS0–DS4 classification**: five-level damage states for wood-frame buildings (archetypes T1–T5)
-- **Bounding box detection preview**: color-coded boxes drawn on uploaded images; click any detection row to highlight its building
-- **AI structural assessment**: Claude, GPT-4o, Gemini, or Grok analyze each detected building using the T1–T5 decision matrix (roof covering, window/door, roof sheathing, roof-to-wall connection) and return a final DS assignment per element
-- **Report generation**: auto-generated damage narrative and response recommendations exportable as PDF
-- **AI triage assistant**: conversational assistant grounded in session detections and the IN-CORE framework
-- **Video frame extraction**: select keyframes from dashcam or 360° video for single-frame inference
-- **Multi-provider LLM support**: Anthropic, OpenAI, Google, xAI
-- **Ops and governance primitives**: incidents, session snapshots, audit logs, exports, and basic role-based access flows
+- **Analyze**: drop in photos and get color-coded boxes with a damage state and confidence for every building. Four detection models, with TORAL as the default.
+- **Survey**: load a drive-by video or a set of geotagged frames and see every building on a map, with a large frame viewer and per-frame results. Re-run a survey with another model.
+- **Assistant**: ask questions about the current session. Answers are grounded in the session's detections and a knowledge base of IN-CORE criteria, fragility and reconnaissance guidance, with citations. Streams its answer, can show its reasoning (Think), keeps chat history, and can search the web.
+- **Report**: a print-ready damage report (inventory table, damage narrative, response recommendations, archetype analysis). The narrative can be written by an AI model or by the built-in writer, which needs no model or internet connection.
+- **Cases**: sessions are saved automatically and can be reopened, exported and restored. Visibility follows roles (admin, reviewer, analyst, guest).
+- **AI models**: Anthropic Claude, OpenAI, Google Gemini and xAI Grok with your own API key, or local open-source vision models through [Ollama](https://ollama.com) (Qwen 3.5, Qwen3-VL, Gemma 4, LLaVA) with no key and no data leaving the machine.
+- **Field mode**, light and dark themes, keyboard shortcuts for macOS and Windows.
 
 ---
 
 ## Models
 
-All checkpoints are available on HuggingFace: [`crumeike/toral-checkpoints`](https://huggingface.co/crumeike/toral-checkpoints)
+All checkpoints are on Hugging Face: [`crumeike/toral-checkpoints`](https://huggingface.co/crumeike/toral-checkpoints). They download automatically the first time a model is used.
 
-| Model | mAP@0.5 | Ordinal Acc | MAOE | FPS | Notes | Download* |
-|---|---|---|---|---|---|---|
-| RT-DETR-L + Ordinal (ψ=0.5, K=1) | 44.70% | 91.15% | 0.56 | 78 | Best severity grading |[📥](https://huggingface.co/crumeike/toral-checkpoints/tree/main/tornadonet-v1/tornadonet-rtdetr-l-ordinal-psi0.5-k1)|
-| YOLO11x Baseline | 46.05% | 85.20% | 0.76 | 66 | Best detection mAP |[📥](https://huggingface.co/crumeike/toral-checkpoints/tree/main/tornadonet-v1/tornadonet-yolo11-x-baseline)| 
-| YOLO11n Baseline | 41.14% | 84.79% | 0.77 | 239 | Fastest, field-deployable |[📥](https://huggingface.co/crumeike/toral-checkpoints/tree/main/tornadonet-v1/tornadonet-yolo11-n-baseline)| 
+| Model | mAP@0.5 | Ordinal Top-1 | MAOE | FPS | Notes |
+|---|---|---|---|---|---|
+| **TORAL** (RT-DETR-L + DINOv2-large grader) | 42.5% | 91.7% | 0.56 | – | Default. Best severity grading; two-stage, so slower than the single-stage models |
+| RT-DETR-L + Ordinal (ψ=0.5, K=1) | 44.70% | 91.15% | 0.56 | 78 | TornadoNet; best single-stage grading |
+| YOLO11x Baseline | 46.05% | 85.20% | 0.76 | 66 | TornadoNet; best detection mAP |
+| YOLO11n Baseline | 41.14% | 84.79% | 0.77 | 239 | TornadoNet; fastest, field-deployable |
 
-\* *Values represent mean ± std across 3 random seeds (paper). Downloaded checkpoints are from the best-performing seed.*
+*Values are means across 3 random seeds as reported in the TORAL and TornadoNet papers; downloaded checkpoints are from one seed. MAOE is the mean absolute ordinal error in damage states (lower is better).*
 
-Evaluated on 3,333 street-view images (8,890 building instances) collected after the December 2021 Midwest tornado outbreak.
+Evaluated on street-view images collected after the December 2021 Midwest tornado outbreak.
 
 ---
 
-## Repository Structure
+## Repository structure
 
 ```
-TornadoNet/
+TornadoNet-App/
 ├── api/
-│   └── main.py              # FastAPI backend — loads .pt checkpoints, exposes /predict
-├── checkpoints/             # Place .pt files here (gitignored, download from HuggingFace)
-│   └── .gitkeep
+│   ├── main.py               # FastAPI server: inference, AI analysis, accounts, saved sessions; serves the app at /app
+│   ├── toral_pipeline.py     # TORAL two-stage pipeline (detector + DINOv2 grader) and box drawing
+│   ├── guard.py              # Who may use the server's provider keys, and how often
+│   ├── graphs/               # LangGraph assistant and assessment pipelines
+│   ├── providers/            # Claude, OpenAI, Gemini, xAI and Ollama clients
+│   ├── rag/                  # Knowledge base and retrieval
+│   ├── routers/              # /pipeline routes (assistant, full assessment)
+│   └── tools/                # Evaluation and comparison-video scripts
 ├── frontend/
-│   └── index.html           # Standalone HTML demo (zero setup, paste API key and go)
-├── requirements.txt
-├── .env.example             # Copy to .env and fill in API keys
-├── .gitignore
-└── README.md
+│   ├── index.html            # The app
+│   ├── css/, js/, assets/
+│   └── legacy/               # The original single-file app, kept for reference
+├── docs/redesign/            # Design plan, test fixtures and test tools
+├── checkpoints/              # Optional local .pt files (git-ignored)
+├── .env.example              # Copy to .env
+└── requirements.txt
 ```
 
 ---
 
-## Quick Start
+## Quick start
 
-### 1. Clone and install
+### 1. Install
 
 ```bash
 git clone https://github.com/crumeike/TornadoNet-App
@@ -66,71 +72,67 @@ cd TornadoNet-App
 pip install -r requirements.txt
 ```
 
-### 2. Download checkpoints
+A GPU helps but is not required: the server uses CUDA, Apple Silicon (MPS) or the CPU, whichever is available.
 
-Download the relevant `.pt` files from [HuggingFace](https://huggingface.co/crumeike/toral-checkpoints) and place them in `checkpoints/`:
-
-```
-checkpoints/
-├── tornadonet-rtdetr-l-ordinal-psi0.5-k1.pt
-├── tornadonet-yolo11-x-baseline.pt
-└── tornadonet-yolo11-n-baseline.pt
-```
-
-Or set `HF_TOKEN` in your `.env` and the API will download them automatically on first request.
-
-
-### 3. Configure environment
+### 2. Configure
 
 ```bash
 cp .env.example .env
-# Edit .env and add your API keys
 ```
 
-**Accounts.** Set `TORAL_ADMIN_PASSWORD` (and optionally `TORAL_REVIEWER_PASSWORD`, `TORAL_ANALYST_PASSWORD`, 8 characters or more) before the first start. If you leave it blank, the server creates an `admin` account with a random password and prints it once in its log. More users can be added in Settings > Users and roles.
+Everything in `.env` is optional for local use:
 
-**Sharing the server.** Your API keys never leave the server, but anyone who can reach it can make it spend them. If anyone else can reach the server (a hosted deployment or a tunnel such as ngrok), also set:
+- **AI provider keys** (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `XAI_API_KEY`). Keys can also be pasted per browser in Settings.
+- **Accounts.** Set `TORAL_ADMIN_PASSWORD` (and optionally `TORAL_REVIEWER_PASSWORD`, `TORAL_ANALYST_PASSWORD`; 8 characters or more) before the first start. If you leave it blank, the server creates an `admin` account with a random password and prints it once in its log. Add more users in Settings > Users and roles.
+- **Local models.** Install [Ollama](https://ollama.com) and pull a vision model, e.g. `ollama pull qwen3.5:9b` or `ollama pull qwen3-vl:8b-instruct`.
 
-- `TORAL_SERVER_KEYS=off`, so the server never uses your provider keys: every user pastes their own key in Settings, and TORAL detection, the built-in report and Ollama models need none;
-- `TORAL_REQUIRE_SIGNIN=1`, so saved sessions, Cases, chat history and AI requests that use the server's provider keys require an account (guests can still run TORAL, local Ollama models, or their own key);
-- `TORAL_AI_LIMIT_PER_HOUR` (default 60) to cap each user's AI requests on the server's keys;
-- `TORAL_CORS_ORIGINS` to the site(s) that serve the frontend, if it is not the app served by this server at `/app`;
-- optionally a strong `APP_ADMIN_TOKEN` to protect the ops endpoints.
+Checkpoints download from Hugging Face automatically. To work fully offline, run each model once while online, or place the `.pt` files in `checkpoints/`.
 
-### 4. Start the backend
+### 3. Run
 
 ```bash
-uvicorn api.main:app --reload --port 8000
+uvicorn api.main:app --port 8000
 ```
 
-The API will be available at `http://localhost:8000`. Visit `http://localhost:8000/docs` for the interactive Swagger UI.
+Open **http://localhost:8000/app/**. The API documentation is at http://localhost:8000/docs.
 
-### 5. Open the frontend
+### Sharing the server with others
 
-Go to `http://localhost:8000/app/`. The app connects to the server it is served from. (Opening `frontend/index.html` directly from disk also works; it connects to `http://localhost:8000`.) Provider keys can be set in `.env` or pasted per browser in Settings.
+Your API keys never leave the server, but anyone who can reach it can make it spend them. If others can reach the server (a hosted deployment or a tunnel such as ngrok), set in `.env`:
+
+| Setting | Effect |
+|---|---|
+| `TORAL_SERVER_KEYS=off` | The server never uses the provider keys in `.env`. Each user pastes their own key in Settings; TORAL detection, the built-in report and Ollama models need none. Recommended. |
+| `TORAL_REQUIRE_SIGNIN=1` | Saved sessions, Cases, chat history, and any AI request on the server's keys need an account. |
+| `TORAL_AI_LIMIT_PER_HOUR` | With sign-in required: AI requests per user per hour on the server's keys (default 60; admins exempt). |
+| `TORAL_CORS_ORIGINS` | Other websites allowed to call the API, if the frontend is hosted somewhere other than this server's `/app`. By default only this machine is allowed. |
+| `TORAL_ADMIN_PASSWORD` | Set it, and change any account that still has an old default password. |
 
 ---
 
-## API Reference
+## API
+
+The full, interactive reference is at `/docs` on a running server. The main routes:
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Connection test, loaded model list |
-| `GET` | `/models` | Model metadata and statistics |
-| `POST` | `/predict` | Single image inference |
-| `POST` | `/predict/batch` | Batch image inference (up to 50) |
-| `POST` | `/predict/video-frame` | Extract a video frame and run inference |
+| `GET` | `/health` | Connection test, loaded models, compute device |
+| `GET` | `/models` | Model metadata and metrics |
+| `POST` | `/predict` | Detect and grade buildings in one image |
+| `POST` | `/predict/batch` | Several images (up to 50) |
+| `POST` | `/predict/video-frame` | Extract one video frame and run detection |
+| `POST` | `/vlm` | Per-building assessment of an image by a vision model |
+| `POST` | `/pipeline/chat` | Assistant (knowledge base, web search, citations; optional streaming) |
+| `POST` | `/chat` | Plain model call, used for report writing |
+| `POST` | `/auth/login` | Sign in |
+| `GET` | `/ops/incidents` | Saved sessions visible to the caller |
 
-### Example: single image inference
+### Example
 
 ```bash
-curl -X POST http://localhost:8000/predict \
-  -F "file=@building.jpg" \
-  -F "model_id=rtdetr-ord" \
-  -F "conf=0.25"
+curl -X POST "http://localhost:8000/predict?model_id=toral&conf=0.25" \
+  -F "file=@building.jpg"
 ```
-
-### Response structure
 
 ```json
 {
@@ -149,36 +151,56 @@ curl -X POST http://localhost:8000/predict \
   "damage_distribution": {"DS0": 0, "DS1": 0, "DS2": 0, "DS3": 1, "DS4": 0},
   "annotated_image_b64": "<base64-encoded JPEG>",
   "inference_ms": 38.4,
-  "model_id": "rtdetr-ord",
-  "model_label": "RT-DETR-L + Ordinal Supervision (psi=0.5, K=1)"
+  "model_id": "toral"
 }
 ```
 
 ---
 
-## IN-CORE Damage States — T1–T5 Wood Frame Buildings
+## IN-CORE damage states, wood-frame archetypes T1–T5
 
-| State | Description | Roof Covering | Windows/Doors | Roof Sheathing | Roof-to-Wall |
+A building takes the highest state for which any one criterion is met.
+
+| State | Name | Roof covering | Windows/doors | Roof sheathing | Roof-to-wall connection |
 |---|---|---|---|---|---|
-| DS0 | Undamaged | No damage | No failures | No failure | Intact |
-| DS1 | Slight | 2–15% damaged | 1 failure | No failure | Intact |
-| DS2 | Moderate | 15–50% damaged | 2–3 failures | 1–3 sections | Intact |
-| DS3 | Extensive | >50% damaged | >3 failures | >3 sections, <35% area | Intact |
-| DS4 | Complete | >50% (typically) | >3 (typically) | >35% area | Failed |
+| DS0 | None | < 2% | none | none | intact |
+| DS1 | Slight | 2–15% | 1 | none | intact |
+| DS2 | Moderate | 15–50% | 2–3 | 1–3 sections | intact |
+| DS3 | Extensive | > 50% | > 3 | > 3 sections, under 35% | intact |
+| DS4 | Complete | – | – | > 35% | any failure |
+
+---
+
+## Testing
+
+Browser tests run the real app in headless Chrome against a running server:
+
+```bash
+python docs/redesign/tools/smoke.py docs/redesign/tools/smoke_shell.js
+python docs/redesign/tools/security_check.py   # accounts, CORS, sign-in and key rules, on throwaway servers
+```
 
 ---
 
 ## Citation
 
-If you use TornadoNet in your research, please cite:
+If you use this work, please cite:
 
 ```bibtex
+@misc{toral,
+  title  = {TORAL: Transfer of ORdinal supervision Across reaL-time detectors for building damage assessment},
+  author = {Umeike, Robinson and Pham, Cuong and Hausen, Ryan and Dao, Thang and Crawford, Shane and
+            Brown-Giammanco, Tanya and Lemson, Gerard and van de Lindt, John and Johnston, Blythe and
+            Mitschang, Arik and Do, Trung},
+  note   = {Preprint}
+}
+
 @misc{tornadonet2025,
-  title   = {TornadoNet: Real-Time Building Damage Detection with Ordinal Supervision},
-  year    = {2025},
-  note    = {CRADA CN-24-0590. Johns Hopkins University, University of Alabama,
-             University of South Alabama, Colorado State University, NIST.
-             \url{https://github.com/crumeike/TornadoNet}}
+  title  = {TornadoNet: Real-Time Building Damage Detection with Ordinal Supervision},
+  year   = {2025},
+  note   = {CRADA CN-24-0590. Johns Hopkins University, University of Alabama,
+            University of South Alabama, Colorado State University, NIST.
+            \url{https://github.com/crumeike/TornadoNet}}
 }
 ```
 
@@ -198,4 +220,4 @@ TORAL outputs are decision support. Verify damage states in the field before ope
 
 ## License
 
-See ['LICENSE'](LICENSE) for terms. Model checkpoints and dataset are released for research use.
+See [LICENSE](LICENSE) for terms. Model checkpoints and dataset are released for research use.

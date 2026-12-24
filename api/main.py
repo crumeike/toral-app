@@ -509,7 +509,7 @@ MODEL_REGISTRY = {
         "file":        "toral-two-stage",
         "hf_repo":     "crumeike/toral-checkpoints",
         "hf_filename": "toral/graders/toral_argmax_seed0.pt",
-        "map50":       41.30,
+        "map50":       42.5,
         "maoe":        0.56,
         "ord_acc":     91.7,
         "fps":         18,
